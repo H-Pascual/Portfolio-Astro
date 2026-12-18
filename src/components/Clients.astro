@@ -1,0 +1,98 @@
+---
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+import { WorkCompanies, SectorNames } from '../data/WorkCompanies'
+
+interface Props { lang?: 'es' | 'en' }
+const { lang = 'es' } = Astro.props
+
+const t = {
+  es: {
+    kicker: 'Empresas',
+    title: 'He participado en proyectos para empresas líderes',
+    text: 'Software en producción en salud, seguridad y alimentación, a través de Inetum, MDW y el grupo Eurobanan.',
+    more: 'empresas más',
+    of: 'de',
+    sectors: 'sectores',
+  },
+  en: {
+    kicker: 'Companies',
+    title: "I've worked on projects for leading companies",
+    text: 'Production software in healthcare, security and food, through Inetum, MDW and the Eurobanan group.',
+    more: 'more companies',
+    of: 'across',
+    sectors: 'sectors',
+  },
+}[lang]
+
+// Carga automática de logos: src/assets/companies/<id>-logo.*
+const logoFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/companies/*-logo.{png,jpg,jpeg,webp,svg}', { eager: true })
+const findLogo = (id?: string) => {
+  if (!id) return undefined
+  const key = Object.keys(logoFiles).find(k => k.split('/').pop()?.startsWith(`${id}-logo.`))
+  return key ? logoFiles[key].default : undefined
+}
+
+// Centro (x, y en %) y diámetro (s, % del ancho) de cada burbuja: escritorio / móvil (m)
+const layout = [
+  { x: 31, y: 50, s: 31, mx: 30, my: 30, ms: 46 },
+  { x: 64, y: 30, s: 25, mx: 74, my: 21, ms: 37 },
+  { x: 85, y: 68, s: 21, mx: 74, my: 60, ms: 33 },
+  { x: 10, y: 22, s: 18, mx: 16, my: 72, ms: 27 },
+  { x: 58, y: 80, s: 18, mx: 44, my: 85, ms: 28 },
+  { x: 89, y: 17, s: 14, mx: 88, my: 88, ms: 21 },
+]
+
+const featured = WorkCompanies.filter(c => c.featured).slice(0, layout.length)
+const others = WorkCompanies.filter(c => !c.featured)
+const sectors = [...new Set(WorkCompanies.map(c => c.sector))]
+---
+<section id={lang === 'es' ? 'empresas' : 'companies'} class="clients" aria-labelledby="clients-title">
+  <div class="clients-copy">
+    <p class="hero-kicker">{t.kicker}</p>
+    <h2 id="clients-title">{t.title}</h2>
+    <p class="clients-text">{t.text}</p>
+
+    <div class="clients-more" title={others.map(o => o.name).join(', ')}>
+      <p><strong>+{others.length}</strong> {t.more} {t.of} <strong>{sectors.length}</strong> {t.sectors}</p>
+      <ul class="clients-sectors">
+        {sectors.map(s => <li class={`sector-${s}`}>{SectorNames[s][lang]}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <ul class="bubbles" data-bubbles>
+    <li class="bubbles-orbit" aria-hidden="true"></li>
+    <li class="bubbles-orbit is-small" aria-hidden="true"></li>
+    {featured.map((c, i) => {
+      const logo = findLogo(c.logo)
+      const p = layout[i]
+      return (
+        <li class="bubble"
+          style={`--x:${p.x};--y:${p.y};--s:${p.s};--mx:${p.mx};--my:${p.my};--ms:${p.ms};--i:${i};--d:${(i * -1.4).toFixed(1)}s;--t:${6 + (i % 3)}s`}>
+          <div class="bubble-inner">
+            {logo
+              ? <Image src={logo} alt={c.name} width={240} format="webp" loading="lazy" class="bubble-logo" style={c.zoom ? `transform:scale(${c.zoom})` : undefined} />
+              : <span class="bubble-name">{c.name}</span>}
+            {p.s >= 17 && <span class="bubble-sector">{SectorNames[c.sector][lang]}</span>}
+          </div>
+        </li>
+      )
+    })}
+    <li class="bubble bubble-dot" aria-hidden="true" style="--x:46;--y:10;--s:5;--mx:52;--my:5;--ms:8;--i:6;--d:-2s;--t:7s"><div class="bubble-inner"></div></li>
+    <li class="bubble bubble-dot is-accent" aria-hidden="true" style="--x:13;--y:76;--s:7;--mx:7;--my:48;--ms:10;--i:7;--d:-4s;--t:8s"><div class="bubble-inner"></div></li>
+    <li class="bubble bubble-dot" aria-hidden="true" style="--x:77;--y:94;--s:4;--mx:94;--my:40;--ms:7;--i:8;--d:-1s;--t:6s"><div class="bubble-inner"></div></li>
+  </ul>
+</section>
+
+<script>
+  // Las burbujas aparecen con un pequeño "pop" al entrar en pantalla
+  document.querySelectorAll<HTMLElement>('[data-bubbles]').forEach(el => {
+    el.classList.add('is-ready')
+    if (!('IntersectionObserver' in window)) { el.classList.add('is-visible'); return }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { el.classList.add('is-visible'); io.disconnect() }
+    }, { threshold: 0.25 })
+    io.observe(el)
+  })
+</script>
