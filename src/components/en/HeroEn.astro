@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets'
+import { experienceLabel } from '../../utils/experience'
 import HectorSuitPicture from '../../assets/content/hector-suit-picture.webp'
 import CvPdf from '../../assets/content/English CV_Hector_Pascual_FullStack.pdf'
 import { ProjectListEn } from '../../data/ProjectListEn'
@@ -7,9 +8,7 @@ import { ProjectListEn } from '../../data/ProjectListEn'
 // Figures computed from the data so they stay up to date
 const corporate = ProjectListEn.filter(p => p.Category === 'professional').length
 const total = ProjectListEn.length
-const firstJob = new Date('2024-03-01')
-const years = Math.floor(((Date.now() - firstJob.getTime()) / (365.25 * 24 * 3600 * 1000)) * 2) / 2
-const yearsLabel = `${years}+`
+const yearsLabel = experienceLabel('en')
 ---
 <section id="inicio" class="hero" aria-labelledby="hero-title">
     <div class="hero-content">
@@ -24,7 +23,7 @@ const yearsLabel = `${years}+`
             <a href={CvPdf} class="secondary-button button" download="CV-Hector-Pascual-Marin-EN.pdf">Download CV</a>
         </div>
         <dl class="hero-stats">
-            <div><dt>years of professional experience</dt><dd>{yearsLabel}</dd></div>
+            <div><dt>years of professional experience</dt><dd data-experience="en">{yearsLabel}</dd></div>
             <div><dt>corporate applications designed</dt><dd>{corporate}</dd></div>
             <div><dt>developers on my team</dt><dd>2</dd></div>
             <div><dt>projects in this portfolio</dt><dd>{total}</dd></div>
@@ -42,3 +41,15 @@ const yearsLabel = `${years}+`
         <figcaption>Alicante, Spain</figcaption>
     </figure>
 </section>
+
+<script>
+    // La web es estática: se recalcula en el navegador para que no se quede
+    // desfasada entre un despliegue y otro.
+    import { experienceLabel } from '../../utils/experience'
+    document.querySelectorAll<HTMLElement>('[data-experience]').forEach(el => {
+        el.textContent = experienceLabel(el.dataset.experience === 'en' ? 'en' : 'es')
+    })
+    document.querySelectorAll<HTMLElement>('[data-experience-years]').forEach(el => {
+        el.textContent = experienceLabel(el.dataset.experienceYears === 'en' ? 'en' : 'es').slice(1)
+    })
+</script>

@@ -6,6 +6,9 @@ import MariaBlascoLogo from '../../assets/companies/ies-maria-blasco-logo.jpg'
 import OpenWebinarsLogo from '../../assets/companies/openwebinars-logo.png'
 import CambridgeLogo from '../../assets/companies/cambridge-logo.png'
 import { Image } from 'astro:assets'
+import { experienceLabel } from '../../utils/experience'
+
+const years = experienceLabel('en').slice(1)
 
 const experience = [
   {
@@ -54,7 +57,7 @@ const skills = [
 <section id="resumen" class="summary" aria-labelledby="summary-heading">
   <header class="summary-head">
     <h2 id="summary-heading">Experience and education</h2>
-    <p>Over two years building production business software, leading development teams and driving the adoption of artificial intelligence.</p>
+    <p>Over <span data-experience-years="en">{years}</span> years building production business software, leading development teams and driving the adoption of artificial intelligence.</p>
   </header>
 
   <div class="summary-block summary-exp">
